@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Escrow Status - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js" type="application/javascript"></script>
+    <style>
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 8px; }
+        .status-box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+        .status-box h3 { margin-top: 0; }
+        .status-tag { background-color: #eee; color: #333; padding: 5px 10px; border-radius: 15px; font-weight: bold; }
+        .milestone { padding: 10px; border-bottom: 1px solid #f0f0f0; }
+        .milestone:last-child { border-bottom: none; }
+        .milestone.completed { background-color: #e8f5e9; text-decoration: line-through; }
+        .actions { text-align: center; margin-top: 20px; }
+        .progress-bar-container { background: #e0e0e0; border-radius: 13px; padding: 3px; }
+        .progress-bar { background: #4caf50; height: 20px; border-radius: 10px; text-align: center; color: white; line-height: 20px; transition: width 0.4s ease; }
+        .stepper { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+        .step-circle { width: 30px; height: 30px; border-radius: 50%; background: #ccc; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; z-index: 1; }
+        .step-title { margin-top: 10px; font-size: 0.9em; text-align: center; }
+        .step.active .step-circle { background: #3498db; }
+        .step.completed .step-circle { background: #2ecc71; }
+        .step-line { position: absolute; top: 15px; left: 50%; width: 100%; height: 2px; background: #ccc; z-index: 0; }
+        .step:first-child .step-line { left: 50%; }
+        .step:last-child .step-line { width: 0; }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Escrow Status for Order #<%= escrow.id %></h1>
+        <%- include('partials/messages') %>
+        
+        <div class="stepper">
+            <div class="step <%= (escrow.currentState !== 'Created') ? 'completed' : 'active' %>">
+                <div class="step-circle">1</div><div class="step-title">Funded</div><div class="step-line"></div>
+            </div>
+            <div class="step <%= (fulfillmentStep === 'packed' || fulfillmentStep === 'shipped') ? 'completed' : (escrow.currentState === 'Funded' ? 'active' : '') %>">
+                <div class="step-circle">2</div><div class="step-title">Packed</div><div class="step-line"></div>
+            </div>
+            <div class="step <%= (fulfillmentStep === 'shipped') ? 'completed' : (fulfillmentStep === 'packed' ? 'active' : '') %>">
+                <div class="step-circle">3</div><div class="step-title">Shipped</div><div class="step-line"></div>
+            </div>
+            <div class="step <%= escrow.currentState === 'Completed' ? 'completed' : '' %>">
+                <div class="step-circle">4</div><div class="step-title">Delivered & Paid</div>
+            </div>
+        </div>
+
+        <div class="status-box">
+            <h3><%= escrow.productName %></h3>
+            <p><strong>Total Price:</strong> $<%= escrow.totalAmount %></p>
+            <p><strong>Status:</strong> <span class="status-tag"><%= escrow.currentState %></span></p>
+            <% if (escrow.trackingNumber) { %>
+                <hr style="margin: 15px 0;"><p><strong>Shipping Carrier:</strong> <%= escrow.courierName %></p><p><strong>Tracking Number:</strong> <%= escrow.trackingNumber %></p>
+            <% } %>
+        </div>
+
+        <% if (user && user.email === escrow.artisanEmail) { %>
+            <% if (escrow.currentState === 'Funded' && fulfillmentStep === 'funded') { %>
+                <div class="status-box">
+                    <h3>Step 2: Confirm Order is Packed</h3>
+                    <form action="/escrow/<%= escrow.id %>/pack" method="POST" enctype="multipart/form-data">
+                        <div class="form-group"><label for="proofImage">Upload Proof of Packing</label><input type="file" id="productImage" name="productImage" accept="image/*" required></div>
+                        <button type="submit">Confirm Packed</button>
+                    </form>
+                </div>
+            <% } else if (fulfillmentStep === 'packed') { %>
+                <div class="status-box">
+                    <h3>Step 3: Mark as Shipped</h3>
+                    <form action="/escrow/<%= escrow.id %>/ship" method="POST">
+                        <div class="form-group"><label for="courierName">Courier Name</label><input type="text" id="courierName" name="courierName" required></div>
+                        <div class="form-group"><label for="trackingNumber">Tracking Number</label><input type="text" id="trackingNumber" name="trackingNumber" required></div>
+                        <button type="submit">Mark as Shipped</button>
+                    </form>
+                </div>
+            <% } %>
+        <% } %>
+        
+        <div class="status-box">
+            <h3>Order History</h3>
+            <% if (updates.length > 0) { %>
+                <% updates.forEach(update => { %>
+                    <div class="milestone">
+                        <strong><%= new Date(update.createdAt).toLocaleString() %>:</strong>
+                        <p style="margin: 5px 0 0 10px;"><%= update.updateText %></p>
+                        <% if (update.proofUrl) { %><a href="<%= update.proofUrl %>" target="_blank" style="margin-left: 10px;">View Proof</a><% } %>
+                    </div>
+                <% }); %>
+            <% } else { %><p>No updates have been posted for this order yet.</p><% } %>
+        </div>
+
+        <div class="actions">
+            <% if (user && user.email === escrow.buyerEmail && escrow.currentState === 'Created') { %>
+                <button id="depositBtn">Deposit $<%= escrow.totalAmount %> Now</button>
+            <% } %>
+            <% if (user && user.email === adminEmail && (escrow.currentState === 'Funded' || escrow.currentState === 'In Progress')) { %>
+                <form action="/escrow/<%= escrow.id %>/release" method="POST" style="margin-top: 10px;">
+                    <button type="submit">ADMIN: Release Next Milestone Payment</button>
+                </form>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        const depositBtn = document.getElementById('depositBtn');
+        if (depositBtn) {
+            const contractAddress = '<%= contractAddress %>';
+            const contractABI = JSON.parse('<%- JSON.stringify(contractABI) %>');
+            const escrowId = '<%= escrow.id %>';
+            const totalAmount = '<%= escrow.totalAmount %>';
+            depositBtn.addEventListener('click', async () => {
+                try {
+                    if (typeof window.ethereum === 'undefined') { return alert('Please install MetaMask.'); }
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    const provider = new ethers.providers.Web3Provider(window.ethereum);
+                    const signer = provider.getSigner();
+                    const contract = new ethers.Contract(contractAddress, contractABI, signer);
+                    alert(`Please confirm the transaction in MetaMask to deposit ${totalAmount} ETH.`);
+                    const tx = await contract.depositFunds(escrowId, { value: ethers.utils.parseEther(totalAmount) });
+                    await tx.wait();
+                    alert('Deposit successful! The page will now reload.');
+                    window.location.reload();
+                } catch (error) {
+                    console.error('An error occurred during deposit:', error);
+                    alert('Deposit failed. See console for details.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-logo">Kadamai</a>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="/marketplace" class="nav-link">Marketplace</a></li>
+            
+            <% if (user) { %>
+                <% if (user.email === adminEmail) { %>
+                    <li class="nav-item"><a href="/admin/dashboard" class="nav-link"><b>Admin</b></a></li>
+                <% } %>
+
+                <li class="nav-item">
+                    <a href="/profile" class="nav-link">My Profile</a>
+                </li>
+                <li class="nav-item">
+                    <% if (user.role === 'artisan') { %>
+                        <a href="/artisan/dashboard" class="nav-link">Dashboard</a>
+                    <% } else { %>
+                        <a href="/buyer/dashboard" class="nav-link">Dashboard</a>
+                    <% } %>
+                </li>
+                <li class="nav-item"><a href="/auth/logout" class="nav-link">Logout</a></li>
+            <% } else { %>
+                <li class="nav-item"><a href="/auth/login" class="nav-link">Login</a></li>
+                <li class="nav-item"><a href="/auth/register" class="nav-link nav-link-button">Register</a></li>
+            <% } %>
+        </ul>
+    </div>
+</nav>

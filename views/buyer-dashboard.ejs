@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Dashboard - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .table-container {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>My Dashboard</h1>
+        <p>Welcome, <%= user.email %>. Here are your recent orders.</p>
+
+        <div class="table-container">
+            <h2>Your Orders</h2>
+            <% if (escrows.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% escrows.forEach(escrow => { %>
+                            <tr>
+                                <td><%= escrow.id %></td>
+                                <td><%= escrow.productName %></td>
+                                <td>$<%= escrow.totalAmount %></td>
+                                <td><%= escrow.status %></td>
+                                <td><a href="/escrow/<%= escrow.id %>">Details</a></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <div class="empty-state">
+                    <p>You haven't placed any orders yet.</p>
+                    <a href="/marketplace"><button>Browse the Marketplace</button></a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

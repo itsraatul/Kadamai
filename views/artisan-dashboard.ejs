@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Artisan Dashboard - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+            color: #495057;
+        }
+        .stat-card p {
+            margin: 0;
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Artisan Dashboard</h1>
+        <p>Welcome, <%= user.email %></p>
+        <%- include('partials/messages') %>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Earnings</h3>
+                <p>$<%= stats.totalEarnings || '0.00' %></p>
+            </div>
+            <div class="stat-card">
+                <h3>Active Orders</h3>
+                <p><%= stats.activeEscrows %></p>
+            </div>
+            <div class="stat-card">
+                <h3>Products Listed</h3>
+                <p><%= stats.totalProducts %></p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="table-container">
+            <h2>Your Products</h2>
+            <% if (products.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% products.forEach(product => { %>
+                            <tr>
+                                <td><%= product.name %></td>
+                                <td>$<%= product.price %></td>
+                                <td>
+                                    <a href="/artisan/product/edit/<%= product.id %>" class="btn-edit">Edit</a>
+                                    <form action="/artisan/product/delete/<%= product.id %>" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn-delete" onclick="return confirm('Are you sure you want to delete this product?');">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>You have no products listed yet.</p>
+            <% } %>
+        </div>
+
+        <hr>
+
+        <div class="product-form">
+            <h2>Create New Product</h2>
+            <form action="/artisan/products" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Product Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" name="productImage" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" name="description" required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price (in USD)</label>
+                    <input type="number" id="price" name="price" min="1" required>
+                </div>
+                <button type="submit">List Product</button>
+            </form>
+        </div>
+
+        <hr>
+
+        <div class="table-container">
+            <h2>Your Orders (Escrows)</h2>
+            <% if (escrows.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Buyer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% escrows.forEach(escrow => { %>
+                            <tr>
+                                <td><%= escrow.id %></td>
+                                <td><%= escrow.buyerEmail %></td>
+                                <td>$<%= escrow.totalAmount %></td>
+                                <td><%= escrow.status %></td>
+                                <td><a href="/escrow/<%= escrow.id %>">Details</a></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>You have no active or past orders.</p>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

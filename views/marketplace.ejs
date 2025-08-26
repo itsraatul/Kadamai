@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Marketplace</h1>
+        <p>Browse unique, handcrafted products from our talented artisans.</p>
+        
+        <div class="product-list">
+            <% if (products.length > 0) { %>
+                <% products.forEach(product => { %>
+                    <div class="product-item">
+                        <img src="<%= product.imageUrl %>" alt="<%= product.name %>">
+                        <div class="product-item-content">
+                            <h3><a href="/product/<%= product.id %>"><%= product.name %></a></h3>
+                            <p><strong>Price:</strong> $<%= product.price %></p>
+                            <p><small>Sold by: <%= product.artisanEmail %></small></p>
+                            <a href="/product/<%= product.id %>"><button>View Details</button></a>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="empty-state">
+                    <p>No products are currently available. Check back soon!</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

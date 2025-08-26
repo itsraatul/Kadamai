@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+    </head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <p>Here are all the currently active escrows on the platform.</p>
+
+        <div class="table-container">
+            <% if (escrows.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Artisan</th>
+                            <th>Buyer</th>
+                            <th>Status</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% escrows.forEach(escrow => { %>
+                            <tr>
+                                <td><%= escrow.id %></td>
+                                <td><%= escrow.productName %></td>
+                                <td><%= escrow.artisanEmail %></td>
+                                <td><%= escrow.buyerEmail %></td>
+                                <td><%= escrow.status %></td>
+                                <td><a href="/escrow/<%= escrow.id %>">Details</a></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>There are no active orders at the moment.</p>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

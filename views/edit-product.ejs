@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Product - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Edit <%= product.name %></h1>
+        <form action="/artisan/product/edit/<%= product.id %>" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" name="name" value="<%= product.name %>" required>
+            </div>
+            <div class="form-group">
+                <label for="productImage">New Product Image (Optional)</label>
+                <img src="<%= product.imageUrl %>" width="100" style="margin-bottom:10px;">
+                <input type="file" id="productImage" name="productImage" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <input type="text" id="description" name="description" value="<%= product.description %>" required>
+            </div>
+            <div class="form-group">
+                <label for="price">Price (in USD)</label>
+                <input type="number" id="price" name="price" value="<%= product.price %>" min="1" required>
+            </div>
+            <button type="submit">Update Product</button>
+        </form>
+    </div>
+</body>
+</html>

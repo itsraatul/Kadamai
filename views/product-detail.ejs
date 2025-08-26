@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><%= product.name %> - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 20px;
+        }
+        .product-image {
+            background: #eee;
+            height: 400px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            overflow: hidden; /* Ensures image fits within the rounded corners */
+        }
+        .product-info h1 {
+            margin-top: 0;
+        }
+        .price {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <div class="product-grid">
+            <div class="product-image">
+                <img src="<%= product.imageUrl %>" alt="<%= product.name %>" style="max-width: 100%; max-height: 100%; border-radius: 8px; object-fit: cover;">
+            </div>
+            <div class="product-info">
+                <h1><%= product.name %></h1>
+                <p>Sold by: <%= product.artisanEmail %></p>
+                <p><%= product.description %></p>
+                <div class="price">$<%= product.price %></div>
+                <a href="/buyer/purchase/<%= product.id %>"><button>Buy Now & Create Escrow</button></a>
+                </div>
+        </div>
+    </div>
+</body>
+</html>

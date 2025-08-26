@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Kadamai</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <%- include('partials/messages') %>
+        <h1>Register for Kadamai</h1>
+        
+<form action="/auth/register" method="POST">
+    <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+    </div>
+    <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+    </div>
+    <div class="form-group">
+        <label for="walletAddress">Your Sepolia Wallet Address (Optional):</label>
+        <input type="text" id="walletAddress" name="walletAddress">
+    </div>
+    <div class="form-group">
+        <p>I am a:</p>
+        <input type="radio" id="artisan" name="role" value="artisan" checked>
+        <label for="artisan">Artisan (Seller)</label>
+        <br>
+        <input type="radio" id="buyer" name="role" value="buyer">
+        <label for="buyer">Buyer</label>
+    </div>
+    <button type="submit">Register</button>
+</form>
+    </div>
+</body>
+</html>
